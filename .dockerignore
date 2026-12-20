@@ -1,2 +1,11 @@
+# Kept out of the image: the build installs the dependencies itself
+# (npm ci), and no environment file, key or history belongs in it.
+.git
 node_modules
 npm-debug.log
+.env
+.env.*
+!.env.example
+*.env
+*.key
+*.pem
