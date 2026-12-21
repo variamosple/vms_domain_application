@@ -11,5 +11,17 @@ COPY package.json package-lock.json /app/
 # its install scripts.
 RUN npm ci --ignore-scripts
 COPY . /app
+
+# Express answers an error (a malformed JSON body, for example) without its
+# message and stack only in production; the environment file of the server
+# does not set NODE_ENV. After npm ci, which it does not change here.
+ENV NODE_ENV=production
+
+# The service runs as the unprivileged user of the image; the code stays
+# owned by root, read only for it. The only write: /generateApplicationCode
+# writes two files under the relative path C:/generation/ (a Windows path,
+# so /app/C:/generation/ here). That directory alone belongs to node.
+RUN mkdir "/app/C:" && chown node:node "/app/C:"
+USER node
 EXPOSE 8081
 CMD ["npm", "start"]

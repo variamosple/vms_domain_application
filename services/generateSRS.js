@@ -3,15 +3,21 @@ const { AlignmentType, Document, Footer, Header, HeadingLevel, Packer, Paragraph
 
 let pl= null;
 async function generate(req){
-   let model= getModel(req);
+   // Awaited: a rejection of getModel left alone stopped the whole process
+   // (unhandled rejection); awaited, it reaches the try/catch of the route.
+   let model= await getModel(req);
+   if (!model) throw new Error("The selected model is not in the project");
    if(pl.type=="System") return await generateSyRS(req);
    if(pl.type=="Software") return await generateSRS(req);
 }
 
 async function getModel(req){
-    let project = req.body.data.project;
-    let modelId = req.body.data.modelSelectedId;
-    
+    let project = req.body?.data?.project;
+    let modelId = req.body?.data?.modelSelectedId;
+    if (!project || !Array.isArray(project.productLines)) {
+        throw new Error("The request has no data.project.productLines");
+    }
+
     let model = null;
     for (let p = 0; p < project.productLines.length; p++) {
         const productLine = project.productLines[p];
